@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths:
+      - "index.html"
+      - "qr-catalogo.png"
       - ".github/workflows/atlas-prueba.yml"
       - ".github/scripts/atlas-prueba.cjs"
       - "piloto/**"
@@ -21,5 +23,5 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/atlas-prueba" --no-save --no-package-lock playwright@1.62.1 jsqr@1.4.0 pngjs@7.0.0
           "$RUNNER_TEMP/atlas-prueba/node_modules/.bin/playwright" install --with-deps chromium webkit
-      - name: Comprobar las 77 fichas y escanear los QR del piloto
+      - name: Escanear el QR del catálogo y comprobar las 77 fichas
         run: NODE_PATH="$RUNNER_TEMP/atlas-prueba/node_modules" node .github/scripts/atlas-prueba.cjs

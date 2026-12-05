@@ -6,11 +6,8 @@ const { chromium, devices, webkit } = require("playwright");
 const { PNG } = require("pngjs");
 const decodeQR = require("jsqr");
 
-const base = "https://miguel9925m-ux.github.io/catalogo-billetes/piloto/";
-const qrFiles = {
-  "bil-049": "qr-nepal.png",
-  "bil-073": "qr-malta.png",
-};
+const catalogueUrl = "https://elmundoenbilletes.com/";
+const base = new URL("piloto/", catalogueUrl).href;
 const rateUrl = "https://raw.githubusercontent.com/miguel9925m-ux/catalogo-billetes/main/piloto/assets/exchange-rates.json";
 
 async function read(url) {
@@ -32,7 +29,7 @@ async function waitForDeployment() {
   const expected = await Promise.all(assets.map(async filename => stamp(await readFile("piloto/assets/" + filename))));
   for (let attempt = 0; attempt < 32; attempt++) {
     try {
-      const url = base + "?verification=" + Date.now();
+      const url = catalogueUrl + "?verification=" + Date.now();
       const page = await (await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(6_000) })).text();
       const wanted = assets.filter(name => name !== "map-data.js");
       if (wanted.every(name => page.includes(name + "?v=" + expected[assets.indexOf(name)]))) {
@@ -53,20 +50,18 @@ async function waitForDeployment() {
   throw new Error("The deployed Atlas assets did not match this revision.");
 }
 
-async function scanCodes() {
-  const urls = {};
-  for (const [id, filename] of Object.entries(qrFiles)) {
-    const response = await read(new URL(filename, base));
-    const image = PNG.sync.read(Buffer.from(await response.arrayBuffer()));
-    const pixels = new Uint8ClampedArray(image.data);
-    const code = decodeQR(pixels, image.width, image.height);
-    assert.ok(code, "QR could not be decoded for " + id);
-    const expected = new URL("billetes/" + id + "/", base).href;
-    assert.equal(code.data, expected);
-    urls[id] = code.data;
-    console.log("QR " + id.toUpperCase() + " decoded to " + expected);
-  }
-  return urls;
+async function scanCatalogueQR() {
+  const filename = "qr-catalogo.png";
+  const response = await read(new URL(filename, catalogueUrl));
+  const published = Buffer.from(await response.arrayBuffer());
+  assert.deepEqual(published, await readFile(filename));
+  const image = PNG.sync.read(published);
+  const pixels = new Uint8ClampedArray(image.data);
+  const code = decodeQR(pixels, image.width, image.height);
+  assert.ok(code, "The catalogue QR could not be decoded");
+  assert.equal(code.data, catalogueUrl);
+  console.log("Catalogue QR decoded to " + code.data);
+  return code.data;
 }
 
 async function heading(page, expected) {
@@ -123,7 +118,7 @@ async function checkHorizontalFrames(frames, label) {
 }
 
 async function checkCatalogue(page) {
-  await enter(page, base + "?lang=es", "Catálogo de billetes");
+  await enter(page, catalogueUrl + "?lang=es", "Catálogo de billetes");
   const filter = page.getByRole("combobox", { name: "País o región", exact: true });
   assert.equal(await page.locator(".preview-entry:visible").count(), 77);
   await checkHorizontalFrames(page.locator(".preview-entry:visible .photo-window"), "Catalogue");
@@ -363,7 +358,7 @@ async function checkExamples(page) {
 async function checkEntireCollection(context, rates) {
   const home = await context.newPage();
   try {
-    await enter(home, base + "?lang=es", "Catálogo de billetes");
+    await enter(home, catalogueUrl + "?lang=es", "Catálogo de billetes");
     const links = await home.locator(".preview-entry").evaluateAll(cards => cards.map(card => card.href));
     assert.equal(links.length, 77);
     assert.equal(new Set(links).size, 77);
@@ -461,7 +456,7 @@ async function checkEntireCollection(context, rates) {
   }
 }
 
-async function checkBrowser(engine, device, urls, rates) {
+async function checkBrowser(engine, device, scannedCatalogueUrl, rates) {
   const browser = await engine.launch();
   try {
     const context = await browser.newContext({ ...devices[device], locale: "es-CO" });
@@ -469,7 +464,10 @@ async function checkBrowser(engine, device, urls, rates) {
     const errors = [];
     page.setDefaultTimeout(15_000);
     page.on("pageerror", error => errors.push(error.message));
-    await enter(page, urls["bil-049"], "100 rupias nepalíes");
+    await enter(page, scannedCatalogueUrl, "Catálogo de billetes");
+    assert.equal(new URL(page.url()).origin, new URL(catalogueUrl).origin);
+    assert.equal(await page.locator(".preview-entry:visible").count(), 77);
+    await enter(page, base + "billetes/bil-049/", "100 rupias nepalíes");
     await page.waitForFunction(date => document.querySelector("#npr-date")?.dateTime === date, rates.npr.date);
     assert.equal(await page.locator("#currency").inputValue(), "COP");
     const expected = 100 * rates.npr.rates.USD.unit * rates.cop.copPerUsd / rates.npr.rates.USD.sell;
@@ -498,7 +496,7 @@ async function checkBrowser(engine, device, urls, rates) {
     await page.getByRole("link", { name: /2 Maltese liri/ }).click();
     await heading(page, "2 Maltese liri");
     await page.getByRole("button", { name: "Español", exact: true }).click();
-    await enter(page, urls["bil-073"], "2 liras maltesas");
+    await enter(page, base + "billetes/bil-073/", "2 liras maltesas");
     assert.match(await page.locator('[data-copy="yearDetail"]').textContent(), /1997–1999/);
     assert.equal(await page.locator(".serial").textContent(), "A/16 158527");
     assert.equal(await page.locator("#currency").count(), 0);
@@ -518,7 +516,7 @@ async function checkBrowser(engine, device, urls, rates) {
     for (const result of failed) console.error(result.reason);
     assert.equal(failed.length, 0, device + " has failing checks");
     assert.deepEqual(errors, []);
-    console.log(device + " passed catalogue navigation, both QR codes and the representative collection cases.");
+    console.log(device + " passed the catalogue QR, navigation and representative collection cases.");
   } finally {
     await browser.close();
   }
@@ -526,11 +524,11 @@ async function checkBrowser(engine, device, urls, rates) {
 
 (async () => {
   await waitForDeployment();
-  const urls = await scanCodes();
+  const scannedCatalogueUrl = await scanCatalogueQR();
   const rates = await (await read(rateUrl)).json();
   const browsers = await Promise.allSettled([
-    checkBrowser(chromium, "Pixel 7", urls, rates),
-    checkBrowser(webkit, "iPhone 13", urls, rates),
+    checkBrowser(chromium, "Pixel 7", scannedCatalogueUrl, rates),
+    checkBrowser(webkit, "iPhone 13", scannedCatalogueUrl, rates),
   ]);
   for (const result of browsers) {
     if (result.status === "rejected") {

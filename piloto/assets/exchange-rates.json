@@ -1,18 +1,18 @@
 {
   "npr": {
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "rates": {
       "EUR": {
         "unit": 1.0,
-        "sell": 158.43
+        "sell": 158.35
       },
       "USD": {
         "unit": 1.0,
-        "sell": 147.49
+        "sell": 147.65
       },
       "GBP": {
         "unit": 1.0,
-        "sell": 189.38
+        "sell": 188.81
       },
       "INR": {
         "unit": 100.0,
@@ -24,7 +24,7 @@
       },
       "MYR": {
         "unit": 1.0,
-        "sell": 35.28
+        "sell": 35.31
       }
     }
   },
@@ -40,167 +40,167 @@
     },
     "ALL": {
       "date": "2026-12-16",
-      "perUsd": 83.14
+      "perUsd": 83.2
     },
     "ARS": {
       "date": "2026-12-16",
-      "perUsd": 1629.15
+      "perUsd": 1625.69
     },
     "BAM": {
       "date": "2026-12-16",
-      "perUsd": 1.8187
+      "perUsd": 1.8198
     },
     "BDT": {
       "date": "2026-12-16",
-      "perUsd": 124.8
+      "perUsd": 124.87
     },
     "BRL": {
       "date": "2026-12-16",
-      "perUsd": 5.7701
+      "perUsd": 5.7745
     },
     "BYN": {
       "date": "2026-12-16",
-      "perUsd": 3.0356
+      "perUsd": 3.0315
     },
     "CAD": {
       "date": "2026-12-16",
-      "perUsd": 1.4408
+      "perUsd": 1.4431
     },
     "CHF": {
       "date": "2026-12-16",
-      "perUsd": 0.86666
+      "perUsd": 0.86853
     },
     "CLP": {
       "date": "2026-12-16",
-      "perUsd": 1029.9
+      "perUsd": 1019.32
     },
     "CNY": {
       "date": "2026-12-16",
-      "perUsd": 6.6895
+      "perUsd": 6.6968
     },
     "CZK": {
       "date": "2026-12-16",
-      "perUsd": 22.793
+      "perUsd": 22.837
     },
     "DKK": {
       "date": "2026-12-16",
-      "perUsd": 6.9524
+      "perUsd": 6.9642
     },
     "DZD": {
       "date": "2026-12-16",
-      "perUsd": 139.24
+      "perUsd": 139.87
     },
     "EGP": {
       "date": "2026-12-16",
-      "perUsd": 54.268
+      "perUsd": 54.247
     },
     "EUR": {
       "date": "2026-12-16",
-      "perUsd": 0.92988
+      "perUsd": 0.93042
     },
     "GBP": {
       "date": "2026-12-16",
-      "perUsd": 0.77743
+      "perUsd": 0.77922
     },
     "HUF": {
       "date": "2026-12-16",
-      "perUsd": 342.61
+      "perUsd": 342.85
     },
     "INR": {
       "date": "2026-12-16",
-      "perUsd": 92.01
+      "perUsd": 91.96
     },
     "ISK": {
       "date": "2026-12-16",
-      "perUsd": 127.23
+      "perUsd": 127.37
     },
     "JMD": {
-      "date": "2026-12-15",
-      "perUsd": 158.41
+      "date": "2026-12-16",
+      "perUsd": 158.28
     },
     "JPY": {
       "date": "2026-12-16",
-      "perUsd": 161.9
+      "perUsd": 161.99
     },
     "LBP": {
       "date": "2026-12-16",
-      "perUsd": 89692.0
+      "perUsd": 89596.0
     },
     "LKR": {
       "date": "2026-12-16",
-      "perUsd": 332.55
+      "perUsd": 333.17
     },
     "LYD": {
       "date": "2026-12-16",
-      "perUsd": 6.516
+      "perUsd": 6.5243
     },
     "MDL": {
       "date": "2026-12-16",
-      "perUsd": 18.6269
+      "perUsd": 18.6284
     },
     "MXN": {
       "date": "2026-12-16",
-      "perUsd": 19.8489
+      "perUsd": 19.8717
     },
     "NGN": {
       "date": "2026-12-16",
-      "perUsd": 1392.67
+      "perUsd": 1395.12
     },
     "PEN": {
-      "date": "2026-12-15",
-      "perUsd": 3.4739
+      "date": "2026-12-16",
+      "perUsd": 3.4751
     },
     "PHP": {
       "date": "2026-12-16",
-      "perUsd": 64.075
+      "perUsd": 64.02
     },
     "PKR": {
       "date": "2026-12-16",
-      "perUsd": 277.05
+      "perUsd": 276.93
     },
     "PLN": {
       "date": "2026-12-16",
-      "perUsd": 4.153
+      "perUsd": 4.1619
     },
     "RON": {
       "date": "2026-12-16",
-      "perUsd": 4.9761
+      "perUsd": 4.9843
     },
     "RSD": {
       "date": "2026-12-16",
-      "perUsd": 109.59
+      "perUsd": 109.75
     },
     "RUB": {
       "date": "2026-12-16",
-      "perUsd": 83.05
+      "perUsd": 83.1
     },
     "SEK": {
       "date": "2026-12-16",
-      "perUsd": 10.5246
+      "perUsd": 10.5663
     },
     "TND": {
       "date": "2026-12-16",
-      "perUsd": 3.0968
+      "perUsd": 3.1022
     },
     "TRY": {
       "date": "2026-12-16",
-      "perUsd": 51.238
+      "perUsd": 51.259
     },
     "TWD": {
       "date": "2026-12-16",
-      "perUsd": 33.106
+      "perUsd": 33.105
     },
     "UAH": {
       "date": "2026-12-16",
-      "perUsd": 45.334
+      "perUsd": 45.33
     },
     "UYU": {
-      "date": "2026-12-15",
-      "perUsd": 41.6
+      "date": "2026-12-16",
+      "perUsd": 41.663
     },
     "XCD": {
-      "date": "2026-12-15",
-      "perUsd": 2.7337
+      "date": "2026-12-16",
+      "perUsd": 2.7292
     }
   }
 }

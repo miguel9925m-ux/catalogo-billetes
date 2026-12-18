@@ -26,13 +26,14 @@ async function read(url) {
 async function waitForDeployment() {
   const assets = ["pilot-data.js", "atlas.js", "map-data.js", "atlas.css"];
   const stamp = content => createHash("sha256").update(content).digest("hex").slice(0, 12);
+  const expectedHome = await readFile("index.html", "utf8");
   const expected = await Promise.all(assets.map(async filename => stamp(await readFile("piloto/assets/" + filename))));
   for (let attempt = 0; attempt < 32; attempt++) {
     try {
       const url = catalogueUrl + "?verification=" + Date.now();
       const page = await (await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(6_000) })).text();
       const wanted = assets.filter(name => name !== "map-data.js");
-      if (wanted.every(name => page.includes(name + "?v=" + expected[assets.indexOf(name)]))) {
+      if (page === expectedHome && wanted.every(name => page.includes(name + "?v=" + expected[assets.indexOf(name)]))) {
         const responses = await Promise.all(assets.map((name, index) =>
           fetch(base + "assets/" + name + "?v=" + expected[index], {
             cache: "no-store", signal: AbortSignal.timeout(6_000),
@@ -118,11 +119,17 @@ async function checkHorizontalFrames(frames, label) {
 }
 
 async function checkCatalogue(page) {
-  await enter(page, catalogueUrl + "?lang=es", "Catálogo de billetes");
+  await enter(page, catalogueUrl + "?lang=es&verification=" + Date.now(), "Catálogo de billetes");
   const filter = page.getByRole("combobox", { name: "País o región", exact: true });
   assert.equal(await page.locator(".preview-entry:visible").count(), 77);
   await checkHorizontalFrames(page.locator(".preview-entry:visible .photo-window"), "Catalogue");
   assert.equal(await page.locator("#catalogue-count").textContent(), "77 billetes");
+  await page.waitForFunction(() => {
+    const photo = document.querySelector('[data-home-photo="BIL-065"] img');
+    return photo?.complete && photo.naturalWidth > 0;
+  });
+  const japanPhoto = page.locator('[data-home-photo="BIL-065"] img');
+  assert.match(await japanPhoto.getAttribute("src"), /bil-065-anverso\.jpg\?v=[a-f0-9]{12}$/);
   await filter.selectOption("MLT");
   assert.equal(await page.locator(".preview-entry:visible").count(), 1);
   assert.equal(await page.locator("#catalogue-count").textContent(), "1 billete");
